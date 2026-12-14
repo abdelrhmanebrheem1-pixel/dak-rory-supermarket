@@ -9,8 +9,8 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "dakrory-db"
-database_id = "D1_ID_REQUIRED"
+database_id = "88c63e79-924f-48ae-837e-9ebefda2ab65"
 
 [[kv_namespaces]]
 binding = "IMG"
-id = "fc60fd3f789c4f2ea0a271177e40a12e"
+id = "75ed6b82a3f04cb3b5575e6719a1c150"
