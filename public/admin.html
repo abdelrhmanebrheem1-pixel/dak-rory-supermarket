@@ -28,7 +28,7 @@ function draw(){
   if(tab==='الإعدادات')h=`<form id="settings">${inp('name','اسم المتجر',s.name)}${inp('tagline','نص الواجهة',s.tagline)}${inp('phone','الهاتف',s.phone)}${inp('whatsapp','واتساب بكود الدولة (2010…)',s.whatsapp)}${inp('address','العنوان',s.address)}${inp('delivery','رسوم التوصيل بالجنيه',s.delivery/100,'number')}${inp('min_order','الحد الأدنى بالجنيه',s.min_order/100,'number')}${file('logo','الشعار',s.logo)}${file('hero','صورة الواجهة',s.hero)}${inp('hero_pos','موضع صورة الواجهة رأسياً (0 أعلى، 100 أسفل)',s.hero_pos,'number')}${check('open','استقبال الطلبات',s.open==='1')}<button class="gold">حفظ الإعدادات</button></form>`;
   $('#view').innerHTML=h;
 }
-async function upload(f){const img=await createImageBitmap(f),k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return(await api('upload',await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))).url}
+async function upload(f){return (await api('upload',f)).url}
 document.addEventListener('change',async e=>{const t=e.target;try{
   if(t.dataset.up){const btns=t.form.querySelectorAll('button');btns.forEach(b=>b.disabled=true);try{t.nextElementSibling.value=await upload(t.files[0]);alert('تم رفع الصورة، اضغط حفظ')}finally{btns.forEach(b=>b.disabled=false)}}
   if(t.dataset.order){if(t.value!=='ملغي'||confirm('إلغاء الطلب وإرجاع الكميات للمخزون؟'))await api('status',{number:t.dataset.order,status:t.value});load()}
