@@ -1,0 +1,15 @@
+{
+  "name": "dakrory-supermarket",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arabic RTL supermarket storefront and admin dashboard on Cloudflare Workers + D1 + KV",
+  "scripts": {
+    "check": "node --check src/worker.js",
+    "db:local": "wrangler d1 execute dakrory-db --local --file=schema.sql",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
