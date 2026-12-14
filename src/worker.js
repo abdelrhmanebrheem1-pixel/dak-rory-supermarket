@@ -72,7 +72,8 @@ async function api(req, env, url) {
     return o ? json(o) : err('لا يوجد طلب بهذه البيانات', 404);
   }
   if (path === 'login' && m === 'POST') {
-    if (!env.ADMIN_PASSWORD || str((await body()).password, 200) !== env.ADMIN_PASSWORD) { await new Promise(r => setTimeout(r, 1500)); return err('كلمة المرور غير صحيحة', 401); }\n    if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return err('إعداد SESSION_SECRET ناقص في Cloudflare', 500);
+    if (!env.ADMIN_PASSWORD || str((await body()).password, 200) !== env.ADMIN_PASSWORD) { await new Promise(r => setTimeout(r, 1500)); return err('كلمة المرور غير صحيحة', 401); }
+    if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) return err('إعداد SESSION_SECRET ناقص في Cloudflare', 500);
     const exp = String(Date.now() + 8 * 36e5);
     return json({ ok: 1 }, 200, { 'set-cookie': `sid=${exp}.${await sign(exp, env.SESSION_SECRET)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800` });
   }
