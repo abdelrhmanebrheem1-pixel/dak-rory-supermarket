@@ -97,9 +97,12 @@ async function api(req, env, url) {
     stats: await db.prepare("SELECT COUNT(*) orders, SUM(date(created,'+2 hours')=date('now','+2 hours')) today, SUM(CASE WHEN status='مكتمل' THEN total ELSE 0 END) sales, COUNT(DISTINCT phone) customers FROM orders").first() });
 
   if (path === 'upload' && m === 'POST') {
-    const buf = await req.arrayBuffer(), h = new Uint8Array(buf.slice(0, 3));
-    if (buf.byteLength > 2e6 || !(h[0] === 255 && h[1] === 216 && h[2] === 255)) return err('صورة غير صالحة');
-    const key = crypto.randomUUID();
+    const buf = await req.arrayBuffer(), h = new Uint8Array(buf.slice(0, 12));
+    const jpg = h[0] === 255 && h[1] === 216 && h[2] === 255;
+    const png = h[0] === 137 && h[1] === 80 && h[2] === 78 && h[3] === 71 && h[4] === 13 && h[5] === 10 && h[6] === 26 && h[7] === 10;
+    const webp = h[0] === 82 && h[1] === 73 && h[2] === 70 && h[3] === 70 && h[8] === 87 && h[9] === 69 && h[10] === 66 && h[11] === 80;
+    if (buf.byteLength > 2e6 || !(jpg || png || webp)) return err('الصورة لازم تكون JPG أو PNG أو WebP وأقل من 2 ميجا');
+    const key = (png ? 'png_' : webp ? 'webp_' : 'jpg_') + crypto.randomUUID();
     await env.IMG.put(key, buf);
     return json({ url: '/img/' + key });
   }
@@ -163,8 +166,9 @@ export default {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/api/')) return api(req, env, url).catch(e => (console.error(e), err('حدث خطأ، حاول مرة أخرى', 500)));
     if (url.pathname.startsWith('/img/')) {
-      const img = await env.IMG.get(url.pathname.slice(5), 'stream');
-      return img ? new Response(img, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public,max-age=31536000,immutable' } }) : err('غير موجود', 404);
+      const key = url.pathname.slice(5), type = key.startsWith('png_') ? 'image/png' : key.startsWith('webp_') ? 'image/webp' : 'image/jpeg';
+      const img = await env.IMG.get(key, 'stream');
+      return img ? new Response(img, { headers: { 'content-type': type, 'cache-control': 'public,max-age=31536000,immutable' } }) : err('غير موجود', 404);
     }
     return env.ASSETS.fetch(req);
   }
