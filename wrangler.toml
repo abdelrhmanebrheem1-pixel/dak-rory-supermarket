@@ -1,4 +1,4 @@
-name = "dakrory-supermarket"
+name = "dak-rory-supermarket"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
 
@@ -9,8 +9,8 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "dakrory-db"
-database_id = "ضع_المعرف_هنا"
+database_id = "D1_ID_REQUIRED"
 
 [[kv_namespaces]]
 binding = "IMG"
-id = "ضع_المعرف_هنا"
+id = "fc60fd3f789c4f2ea0a271177e40a12e"
