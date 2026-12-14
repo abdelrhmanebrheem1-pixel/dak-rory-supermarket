@@ -19,7 +19,7 @@ const section=(t,l)=>l.length?`<section><h2>${esc(t)}</h2><div class="grid">${l.
 function render(){
   const q=$('#q').value.trim(), P=D.products.filter(p=>(!q||p.name.includes(q))&&(!cat||p.category_id===cat));
   $('#list').innerHTML=(q||cat?section('النتائج',P):section('عروض اليوم',P.filter(p=>p.old_price>p.price))+section('منتجات مميزة',P.filter(p=>p.featured))+D.categories.map(c=>section(c.name,P.filter(p=>p.category_id===c.id))).join(''))||'<p class="empty">لا توجد منتجات هنا حالياً. اختر قسماً آخر.</p>';
-  const icons={'الكل':'🛍️','البقالة والمواد الغذائية':'🛒','الأرز والمكرونة والبقوليات':'🍚','الزيوت والسمن':'🫒','السكر والشاي والقهوة':'☕','الألبان والجبن':'🥛','اللحوم والدواجن':'🍗','المجمدات':'❄️','الخضروات والفاكهة':'🥬','المشروبات والعصائر':'🧃','المياه المعدنية':'💧','الحلويات والشوكولاتة':'🍫','الشيبسي والسناكس':'🍿','المنظفات':'🧼','مستلزمات المنزل والعناية الشخصية':'🧴'};
+  const icons={'الكل':'🛍️','البقالة والمواد الغذائية':'🛒','الأرز والمكرونة والبقوليات':'🍚','الزيوت والسمن':'🫒','السكر والشاي والقهوة':'☕','الألبان والجبن':'🥛','اللحوم والدواجن':'🍗','المجمدات':'❄️','الخضروات والفاكهة':'🥬','المشروبات والعصائر':'🧃','المياه المعدنية':'💧','العطارة':'🌿','التوابل والعطارة':'🌿','الحلويات والشوكولاتة':'🍫','الشيبسي والسناكس':'🍿','المنظفات':'🧼','مستلزمات المنزل والعناية الشخصية':'🧴'};
   $('#cats').innerHTML=[{id:0,name:'الكل'},...D.categories].map(c=>`<button data-cat="${c.id}" class="catTile ${c.id===cat?'on':''}"><span class="catIcon">${icons[c.name]||'🧺'}</span><span>${esc(c.name)}</span></button>`).join('');
 }
 function save(){localStorage.cart=JSON.stringify(cart);idem=crypto.randomUUID();$('#count').textContent=cart.length}
