@@ -9,7 +9,7 @@ const UNITS=['قطعة','كيلو','نصف كيلو','جرام','لتر','نصف
 let D,tab=TABS[0],edit={};
 async function api(u,b){const r=await fetch('/api/'+u,b?{method:'POST',body:b instanceof Blob?b:JSON.stringify(b)}:{}),d=await r.json();if(r.status===401&&u!=='login')login();if(!r.ok)throw Error(d.error);return d}
 function login(){$('#view').innerHTML='<form id="login"><input name="password" type="password" placeholder="كلمة المرور" required><button class="gold">دخول</button></form>'}
-async function load(){try{D=await api('admin');draw()}catch(e){if(!$('#login'))$('#view').textContent=e.message}}
+async function load(){try{D=await api('admin');draw()}catch(e){if(e.message==='سجّل الدخول أولاً')login();else $('#view').textContent=e.message}}
 const inp=(n,l,v,t='text')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" step="any"></label>`;
 const check=(n,l,v)=>`<label class="chk"><input type="checkbox" name="${n}" ${v?'checked':''}> ${l}</label>`;
 const file=(n,l,v)=>`<label>${l}<input type="file" accept="image/*" data-up="${n}"><input type="hidden" name="${n}" value="${esc(v)}">${v?`<img class="thumb" src="${esc(v)}"><button type="button" data-rm="${n}">حذف الصورة</button>`:''}</label>`;
