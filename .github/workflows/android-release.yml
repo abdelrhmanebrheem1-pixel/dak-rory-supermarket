@@ -32,6 +32,18 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dakrory-release.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/dakrory-release.jks" >> "$GITHUB_ENV"
+      - name: Validate signing key alias
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "Aliases available in the uploaded keystore:"
+          keytool -list -keystore "$RUNNER_TEMP/dakrory-release.jks" -storepass "$STORE_PASSWORD" 2>/dev/null | sed -n 's/^.*: //p' | grep -E '^[[:alnum:]_.-]+$' || true
+          if ! keytool -list -keystore "$RUNNER_TEMP/dakrory-release.jks" -storepass "$STORE_PASSWORD" 2>/dev/null | grep -Fq "$KEY_ALIAS"; then
+            echo "::error::ANDROID_KEY_ALIAS does not match an alias in the keystore. Update that GitHub secret to the exact alias shown above."
+            exit 1
+          fi
+          echo "Keystore alias check passed."
       - name: Build signed Android App Bundle
         env:
           ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
