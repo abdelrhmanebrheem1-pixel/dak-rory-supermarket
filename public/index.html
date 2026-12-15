@@ -6,7 +6,7 @@
 <main id="list">جارٍ التحميل…</main>
 <footer><h3>التوصيل والتواصل</h3><p id="info"></p><a id="wa" class="btn gold" hidden>تواصل عبر واتساب</a>
 <h3>تتبع طلبك</h3><form id="track"><input name="number" placeholder="رقم الطلب" required><input name="phone" placeholder="رقم الهاتف" required><button class="gold">تتبع</button></form><p id="tracked"></p></footer>
-<dialog id="dlg"></dialog>
+<p><a href="/privacy.html">سياسة الخصوصية</a></p><dialog id="dlg"></dialog>
 <script>
 const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`), money=p=>(p/100).toFixed(2)+' ج';
 const weighed=u=>['كيلو','لتر'].includes(u);
