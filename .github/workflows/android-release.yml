@@ -32,23 +32,23 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dakrory-release.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/dakrory-release.jks" >> "$GITHUB_ENV"
-      - name: Validate signing key alias
+      - name: Detect actual private-key alias
         env:
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          echo "Aliases available in the uploaded keystore:"
-          keytool -list -keystore "$RUNNER_TEMP/dakrory-release.jks" -storepass "$STORE_PASSWORD" 2>/dev/null | sed -n 's/^.*: //p' | grep -E '^[[:alnum:]_.-]+$' || true
-          if ! keytool -list -keystore "$RUNNER_TEMP/dakrory-release.jks" -storepass "$STORE_PASSWORD" 2>/dev/null | grep -Fq "$KEY_ALIAS"; then
-            echo "::error::ANDROID_KEY_ALIAS does not match an alias in the keystore. Update that GitHub secret to the exact alias shown above."
+          echo "Inspecting keystore entries (no passwords are printed)..."
+          keytool -list -v -keystore "$RUNNER_TEMP/dakrory-release.jks" -storepass "$STORE_PASSWORD" > "$RUNNER_TEMP/keystore-info.txt"
+          alias_name=$(awk '/Alias name:/{a=$0; sub(/^Alias name: /,"",a)} /Entry type: PrivateKeyEntry/{print a; exit}' "$RUNNER_TEMP/keystore-info.txt")
+          if [ -z "$alias_name" ]; then
+            echo "::error::Keystore has no PrivateKeyEntry. A Google Play upload keystore with a private signing key is required."
             exit 1
           fi
-          echo "Keystore alias check passed."
+          echo "Detected private-key alias: $alias_name"
+          echo "ANDROID_KEY_ALIAS=$alias_name" >> "$GITHUB_ENV"
       - name: Build signed Android App Bundle
         env:
           ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: cd android && gradle --no-daemon :app:bundleRelease
       - name: Upload AAB artifact
