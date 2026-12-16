@@ -120,7 +120,16 @@ async function api(req, env, url) {
   } else if (path === 'offer-delete') {
     await db.prepare('DELETE FROM offers WHERE id=?').bind(int(b.id)).run();
   } else if (path === 'product-delete') {
-    await db.prepare('UPDATE products SET active=0 WHERE id=?').bind(int(b.id)).run();
+    const id = int(b.id);
+    if (!id) return err('المنتج غير صحيح');
+    const product = await db.prepare('SELECT id FROM products WHERE id=?').bind(id).first();
+    if (!product) return err('المنتج غير موجود', 404);
+    // حذف العروض وسجل حركات المخزون ثم المنتج؛ تفاصيل الطلبات السابقة تظل محفوظة في items.
+    await db.batch([
+      db.prepare('DELETE FROM offers WHERE product_id=?').bind(id),
+      db.prepare('DELETE FROM movements WHERE product_id=?').bind(id),
+      db.prepare('DELETE FROM products WHERE id=?').bind(id)
+    ]);
   } else if (path === 'category-delete') {
     const used=await db.prepare('SELECT COUNT(*) n FROM products WHERE category_id=? AND active=1').bind(int(b.id)).first();
     if(used.n) return err('انقل أو أخفِ المنتجات التابعة للقسم أولاً');
