@@ -39,7 +39,6 @@ document.addEventListener('click',e=>{const d=e.target.dataset;
 
   if(d.tab==='خروج')return api('logout').then(login);
   if(d.tab){tab=d.tab;edit={};draw()}
-  if(d.edit){edit=D.products.find(p=>p.id===+d.edit);draw();scrollTo(0,0)}\n  if(d.editCat){const f=document.querySelector('.category[data-id=\"'+d.editCat+'\"]');if(f){f.style.display='grid';f.scrollIntoView({behavior:'smooth',block:'center'})}}
   if(d.delProduct&&confirm('تأكيد حذف المنتج نهائياً؟ لن يظهر في المتجر، وستظل تفاصيل الطلبات السابقة محفوظة.'))api('product-delete',{id:+d.delProduct}).then(()=>{edit={};load();alert('تم حذف المنتج بنجاح')}).catch(x=>alert(x.message));
   if(d.delOffer&&confirm('حذف العرض؟'))api('offer-delete',{id:+d.delOffer}).then(load).catch(x=>alert(x.message));
   if(d.rm){e.preventDefault();e.target.form.elements[d.rm].value='';e.target.previousElementSibling.remove();e.target.remove()}
@@ -47,7 +46,8 @@ document.addEventListener('click',e=>{const d=e.target.dataset;
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));try{
   if(f.id==='login'){await api('login',v);return load()}
   if(f.id==='product'){await api('product',{...v,id:edit.id,price:v.price*100,old_price:v.old_price*100,featured:!!v.featured,is_new:!!v.is_new,active:!!v.active});edit={}}
-  if(f.id==='category-add')await api('category',{...v,active:!!v.active});\n  if(f.matches('.category'))await api('category',{...v,id:f.dataset.id,active:!!v.active});
+  if(f.id==='category-add')await api('category',{...v,active:!!v.active});
+  if(f.matches('.category'))await api('category',{...v,id:f.dataset.id,active:!!v.active});
   if(f.matches('.stock'))await api('stock',{id:f.dataset.id,delta:v.delta*1000});
   if(f.id==='offer')await api('offer',{...v,product_id:+v.product_id,sale_price:Math.round(v.sale_price*100),active:!!v.active});
   if(f.id==='settings')await api('settings',{...v,delivery:Math.round(v.delivery*100),min_order:Math.round(v.min_order*100),open:v.open?'1':'0'});
