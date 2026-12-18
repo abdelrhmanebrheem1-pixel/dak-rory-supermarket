@@ -39,6 +39,7 @@ document.addEventListener('click',e=>{const d=e.target.dataset;
 
   if(d.tab==='خروج')return api('logout').then(login);
   if(d.tab){tab=d.tab;edit={};draw()}
+  if(d.edit){edit=D.products.find(p=>String(p.id)===String(d.edit))||{};tab='المنتجات';draw();document.querySelector('#product')?.scrollIntoView({behavior:'smooth',block:'start'})}
   if(d.delProduct&&confirm('تأكيد حذف المنتج نهائياً؟ لن يظهر في المتجر، وستظل تفاصيل الطلبات السابقة محفوظة.'))api('product-delete',{id:+d.delProduct}).then(()=>{edit={};load();alert('تم حذف المنتج بنجاح')}).catch(x=>alert(x.message));
   if(d.delOffer&&confirm('حذف العرض؟'))api('offer-delete',{id:+d.delOffer}).then(load).catch(x=>alert(x.message));
   if(d.rm){e.preventDefault();e.target.form.elements[d.rm].value='';e.target.previousElementSibling.remove();e.target.remove()}
