@@ -26,3 +26,7 @@ nav#cats .catTile{white-space:normal;min-height:100px;display:flex;flex-directio
 nav#cats .catTile .catIcon{font-size:2rem;line-height:1.2}
 nav#cats .catTile.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
 @media(max-width:480px){nav#cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 3%}nav#cats .catTile{font-size:.82rem;min-height:90px;padding:8px 5px}nav#cats .catTile .catIcon{font-size:1.7rem}}
+
+/* Category image thumbnails */
+nav#cats .catTile .catImage{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#f3f4f6;}
+.order-line{padding:7px 9px;margin:4px 0;border:1px solid var(--line);border-radius:7px;background:#fafbfc;min-width:180px;line-height:1.7}
