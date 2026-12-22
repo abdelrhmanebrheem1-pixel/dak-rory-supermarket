@@ -1,5 +1,5 @@
 -- الأسعار بالقرش، والكميات بالألف (1000 = وحدة واحدة أو 1 كيلو/لتر)
-CREATE TABLE categories(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, sort INTEGER DEFAULT 0, active INTEGER DEFAULT 1);
+CREATE TABLE categories(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, sort INTEGER DEFAULT 0, active INTEGER DEFAULT 1, image TEXT DEFAULT '');
 CREATE TABLE products(id INTEGER PRIMARY KEY, category_id INTEGER REFERENCES categories(id), name TEXT NOT NULL, description TEXT DEFAULT '',
  unit TEXT NOT NULL, price INTEGER NOT NULL CHECK(price>0), old_price INTEGER DEFAULT 0, stock INTEGER NOT NULL DEFAULT 0 CHECK(stock>=0),
  image TEXT DEFAULT '', featured INTEGER DEFAULT 0, is_new INTEGER DEFAULT 0, active INTEGER DEFAULT 1, note TEXT DEFAULT '');
