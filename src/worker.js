@@ -30,13 +30,14 @@ async function createOrder(b, env) {
   if (!Array.isArray(b.items) || !b.items.length || b.items.length > 40) return err('السلة غير صالحة');
   if (new Set(b.items.map(it => int(it.id))).size !== b.items.length) return err('السلة تحتوي على منتج مكرر؛ حدّثها وحاول مرة أخرى');
   const number = 'DK-' + hex(crypto.getRandomValues(new Uint8Array(4))).toUpperCase();
-  const stmts = []; let sum = 0;
+  const stmts = []; const orderLines = []; let sum = 0;
   for (const it of b.items) {
     const p = await db.prepare(`SELECT p.*,COALESCE((SELECT o.sale_price FROM offers o WHERE o.product_id=p.id AND o.active=1 AND datetime(o.starts_at)<=datetime('now') AND datetime(o.ends_at)>=datetime('now') ORDER BY o.sale_price ASC LIMIT 1),p.price) effective_price FROM products p WHERE p.id=? AND p.active=1`).bind(int(it.id)).first();
     const qty = int(it.qty), step = p && ['كيلو', 'لتر'].includes(p.unit) ? 50 : 1000;
     if (!p || !qty || qty % step) return err('منتج أو كمية غير صالحة');
     if (qty > p.stock) return err(`الكمية المتاحة من ${p.name} لا تكفي`);
     const total = Math.round(p.effective_price * qty / 1000); sum += total;
+    orderLines.push({name:p.name,unit:p.unit,qty,price:p.effective_price,total});
     stmts.push(db.prepare('UPDATE products SET stock=stock-?,note=? WHERE id=?').bind(qty, 'طلب ' + number, p.id),
       db.prepare('INSERT INTO items(order_number,product_id,name,unit,qty,price,total) VALUES(?,?,?,?,?,?,?)').bind(number, p.id, p.name, p.unit, qty, p.effective_price, total));
   }
@@ -46,7 +47,7 @@ async function createOrder(b, env) {
     .bind(number, idem, name, phone, address, str(b.area), str(b.notes, 500), total, delivery));
   // batch معاملة واحدة: قيد CHECK(stock>=0) يلغي الطلب كله عند تعارض المخزون
   try { await db.batch(stmts); } catch { return err('تغيّر المخزون، راجع السلة وحاول مرة أخرى', 409); }
-  return json({ number, total, delivery });
+  return json({ number, total, delivery, items: orderLines });
 }
 
 async function api(req, env, url) {
@@ -145,8 +146,8 @@ async function api(req, env, url) {
     catch { return err('لا يمكن أن يصبح المخزون أقل من صفر'); }
   } else if (path === 'category') {
     if (!str(b.name)) return err('اسم القسم مطلوب');
-    if (b.id) await db.prepare('UPDATE categories SET name=?,sort=?,active=? WHERE id=?').bind(str(b.name), int(b.sort), b.active ? 1 : 0, int(b.id)).run();
-    else await db.prepare('INSERT INTO categories(name,sort) VALUES(?,?)').bind(str(b.name), int(b.sort)).run();
+    if (b.id) await db.prepare('UPDATE categories SET name=?,sort=?,active=?,image=? WHERE id=?').bind(str(b.name), int(b.sort), b.active ? 1 : 0, str(b.image,500), int(b.id)).run();
+    else await db.prepare('INSERT INTO categories(name,sort,active,image) VALUES(?,?,?,?)').bind(str(b.name), int(b.sort), b.active ? 1 : 0, str(b.image,500)).run();
   } else if (path === 'status') {
     if (!STATUS.includes(b.status)) return err('حالة غير صالحة');
     const n = str(b.number);
