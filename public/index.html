@@ -20,7 +20,7 @@ function render(){
   const q=$('#q').value.trim(), P=D.products.filter(p=>(!q||p.name.includes(q))&&(!cat||p.category_id===cat));
   $('#list').innerHTML=(q||cat?section('النتائج',P):section('عروض اليوم',P.filter(p=>p.old_price>p.price))+section('منتجات مميزة',P.filter(p=>p.featured))+D.categories.map(c=>section(c.name,P.filter(p=>p.category_id===c.id))).join(''))||'<p class="empty">لا توجد منتجات هنا حالياً. اختر قسماً آخر.</p>';
   const icons={'الكل':'🛍️','البقالة والمواد الغذائية':'🛒','الأرز والمكرونة والبقوليات':'🍚','الزيوت والسمن':'🫒','السكر والشاي والقهوة':'☕','الألبان والجبن':'🥛','اللحوم والدواجن':'🍗','المجمدات':'❄️','الخضروات والفاكهة':'🥬','المشروبات والعصائر':'🧃','المياه المعدنية':'💧','العطارة':'🌿','التوابل والعطارة':'🌿','الحلويات والشوكولاتة':'🍫','الشيبسي والسناكس':'🍿','المنظفات':'🧼','مستلزمات المنزل والعناية الشخصية':'🧴'};
-  $('#cats').innerHTML=[{id:0,name:'الكل'},...D.categories].map(c=>`<button data-cat="${c.id}" class="catTile ${c.id===cat?'on':''}"><span class="catIcon">${icons[c.name]||'🧺'}</span><span>${esc(c.name)}</span></button>`).join('');
+  $('#cats').innerHTML=[{id:0,name:'الكل'},...D.categories].map(c=>`<button data-cat="${c.id}" class="catTile ${c.id===cat?'on':''}">${c.image?`<img class="catImage" src="${esc(c.image)}" alt="">`:`<span class="catIcon">${icons[c.name]||'🧺'}</span>`}<span>${esc(c.name)}</span></button>`).join('');
 }
 function save(){localStorage.cart=JSON.stringify(cart);idem=crypto.randomUUID();$('#count').textContent=cart.length}
 function openCart(){
@@ -40,8 +40,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id==='cartBtn')openCart();if(d.close!==undefined)$('#dlg').close();
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=f.querySelector('button');btn.disabled=true;
-  try{if(f.id==='order'){const lines=cart.map(i=>`${D.products.find(p=>p.id===i.id).name} × ${i.qty/1000}`).join('\n'),o=await post('/api/order',{...v,items:cart,idem}),w=D.settings.whatsapp;cart=[];save();
-    $('#dlg').innerHTML=`<h2>تم استلام طلبك</h2><p>رقم الطلب: <strong>${o.number}</strong><br>الإجمالي: ${money(o.total)}</p><p>${esc(lines).replace(/\n/g,'<br>')}</p>${w?`<a class="btn gold" target="_blank" href="https://wa.me/${esc(w)}?text=${encodeURIComponent(`طلب ${o.number}\n${lines}\nالإجمالي ${money(o.total)}\n${v.name} - ${v.phone}\n${v.address}`)}">إرسال على واتساب</a>`:''}<button data-close>إغلاق</button>`;load()}
+  try{if(f.id==='order'){const o=await post('/api/order',{...v,items:cart,idem}),w=D.settings.whatsapp;const lines=o.items.map(i=>`• ${i.name} — ${i.qty/1000} ${i.unit} × ${money(i.price)} = ${money(i.total)}`);const msg=[`طلب جديد رقم ${o.number}`,`العميل: ${v.name}`,`الهاتف: ${v.phone}`,`المنطقة: ${v.area||'-'}`,`العنوان: ${v.address}`,`ملاحظات: ${v.notes||'لا يوجد'}`,'تفاصيل الأصناف:',...lines,`التوصيل: ${money(o.delivery)}`,`الإجمالي النهائي: ${money(o.total)}`].join('\\n');cart=[];save();
+    $('#dlg').innerHTML=`<h2>تم استلام طلبك بنجاح</h2><p>رقم الطلب: <strong>${o.number}</strong><br>الإجمالي النهائي: <strong>${money(o.total)}</strong></p><h3>تفاصيل طلبك</h3><p>${esc(lines.join('\\n')).replace(/\\n/g,'<br>')}</p><p>التوصيل: ${money(o.delivery)}</p>${w?`<a class="btn gold" target="_blank" rel="noopener" href="https://wa.me/${esc(w)}?text=${encodeURIComponent(msg)}">إرسال تفاصيل الطلب للمتجر عبر واتساب</a>`:''}<button data-close>إغلاق</button>`;load()}
   else{const o=await post('/api/track',v);$('#tracked').textContent=`حالة الطلب ${o.number}: ${o.status} (${money(o.total)})`}}
   catch(x){(f.id==='order'?$('#msg'):$('#tracked')).textContent=x.message}btn.disabled=false});
 $('#q').oninput=render;
