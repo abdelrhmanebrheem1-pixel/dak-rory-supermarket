@@ -28,7 +28,11 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
                 val uri = Uri.parse(url)
-                if (uri.host?.endsWith("workers.dev") == true || uri.host == "wa.me") return false
+                if (uri.host?.endsWith("workers.dev") == true) return false
+                if (uri.host == "wa.me" || uri.scheme == "whatsapp") {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    return true
+                }
                 if (url.startsWith("https://") || url.startsWith("tel:")) {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                     return true
