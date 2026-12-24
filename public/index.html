@@ -33,7 +33,7 @@ function openCart(){
   if(!$('#dlg').open)$('#dlg').showModal();
 }
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.cat!==undefined){cat=+d.cat;render();requestAnimationFrame(()=>{const target=$('#list');if(target){const y=target.getBoundingClientRect().top+window.scrollY-($('#cats').getBoundingClientRect().height+$('#cats').getBoundingClientRect().top- window.scrollY)-12;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}})}
+  if(d.cat!==undefined){cat=+d.cat;render();requestAnimationFrame(()=>{const target=$('#list');if(target){const y=target.getBoundingClientRect().top+window.scrollY-($('header').offsetHeight||0)-12;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}})}
   if(d.add){const p=D.products.find(p=>p.id===+d.add),q=weighed(p.unit)?+$('#w'+p.id).value:1000,i=cart.find(i=>i.id===p.id);
     if((i?.qty||0)+q>p.stock)return alert('لا تتوفر كمية أكبر من هذا المنتج');i?i.qty+=q:cart.push({id:p.id,qty:q});save()}
   if(d.q){const i=cart[d.q],p=D.products.find(p=>p.id===i.id),q=i.qty+d.d*(weighed(p.unit)?250:1000);if(q<=p.stock){i.qty=q;if(q<=0)cart.splice(d.q,1)}save();openCart()}
