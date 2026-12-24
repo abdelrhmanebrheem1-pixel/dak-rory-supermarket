@@ -20,7 +20,7 @@ function render(){
   const q=$('#q').value.trim(), P=D.products.filter(p=>(!q||p.name.includes(q))&&(!cat||p.category_id===cat));
   $('#list').innerHTML=(q||cat?section('النتائج',P):section('عروض اليوم',P.filter(p=>p.old_price>p.price))+section('منتجات مميزة',P.filter(p=>p.featured))+D.categories.map(c=>section(c.name,P.filter(p=>p.category_id===c.id))).join(''))||'<p class="empty">لا توجد منتجات هنا حالياً. اختر قسماً آخر.</p>';
   const icons={'الكل':'🛍️','البقالة والمواد الغذائية':'🛒','الأرز والمكرونة والبقوليات':'🍚','الزيوت والسمن':'🫒','السكر والشاي والقهوة':'☕','الألبان والجبن':'🥛','اللحوم والدواجن':'🍗','المجمدات':'❄️','الخضروات والفاكهة':'🥬','المشروبات والعصائر':'🧃','المياه المعدنية':'💧','العطارة':'🌿','التوابل والعطارة':'🌿','الحلويات والشوكولاتة':'🍫','الشيبسي والسناكس':'🍿','المنظفات':'🧼','مستلزمات المنزل والعناية الشخصية':'🧴'};
-  $('#cats').innerHTML=[{id:0,name:'الكل'},...D.categories].map(c=>`<button data-cat="${c.id}" class="catTile ${c.id===cat?'on':''}">${c.image?`<img class="catImage" src="${esc(c.image)}" alt="">`:`<span class="catIcon">${icons[c.name]||'🧺'}</span>`}<span>${esc(c.name)}</span></button>`).join('');
+  $('#cats').innerHTML=cat?(`<div class="activeCategory"><strong>${esc(D.categories.find(c=>c.id===cat)?.name||'القسم')}</strong><button data-cat="0" class="gold">رجوع لكل الأقسام</button></div>`):[{id:0,name:'الكل'},...D.categories].map(c=>`<button data-cat="${c.id}" class="catTile ${c.id===cat?'on':''}">${c.image?`<img class="catImage" src="${esc(c.image)}" alt="">`:`<span class="catIcon">${icons[c.name]||'🧺'}</span>`}<span>${esc(c.name)}</span></button>`).join('');
 }
 function save(){localStorage.cart=JSON.stringify(cart);idem=crypto.randomUUID();$('#count').textContent=cart.length}
 function openCart(){
@@ -33,7 +33,7 @@ function openCart(){
   if(!$('#dlg').open)$('#dlg').showModal();
 }
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.cat!==undefined){cat=+d.cat;render();requestAnimationFrame(()=>{const target=$('#list');if(target){const y=target.getBoundingClientRect().top+window.scrollY-($('header').offsetHeight||0)-12;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}})}
+  if(d.cat!==undefined){cat=+d.cat;render()}
   if(d.add){const p=D.products.find(p=>p.id===+d.add),q=weighed(p.unit)?+$('#w'+p.id).value:1000,i=cart.find(i=>i.id===p.id);
     if((i?.qty||0)+q>p.stock)return alert('لا تتوفر كمية أكبر من هذا المنتج');i?i.qty+=q:cart.push({id:p.id,qty:q});save()}
   if(d.q){const i=cart[d.q],p=D.products.find(p=>p.id===i.id),q=i.qty+d.d*(weighed(p.unit)?250:1000);if(q<=p.stock){i.qty=q;if(q<=0)cart.splice(d.q,1)}save();openCart()}
