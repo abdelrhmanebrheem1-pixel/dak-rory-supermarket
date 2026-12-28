@@ -166,7 +166,7 @@ async function api(req, env, url) {
     }
   } else if (path === 'settings') {
     const keys = Object.keys(await settings(db));
-    await db.batch(keys.filter(k => k in b).map(k => db.prepare('UPDATE settings SET value=? WHERE key=?').bind(str(b[k], 500), k)));
+    await db.batch(keys.filter(k => k in b).map(k => db.prepare('UPDATE settings SET value=? WHERE key=?').bind(str(b[k], k==='hero'?5000:500), k)));
   } else return err('غير موجود', 404);
   return json({ ok: 1 });
 }
