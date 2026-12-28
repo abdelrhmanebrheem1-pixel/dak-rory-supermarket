@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>أسواق الدكروري</title><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/style.css"></head><body>
 <header><div class="bar"><b id="brand">أسواق الدكروري</b><input id="q" type="search" placeholder="ابحث عن منتج"><button class="gold" id="cartBtn">السلة <span id="count">0</span></button></div></header>
-<div id="hero"><img id="heroImg" alt="واجهة أسواق الدكروري" hidden><div id="heroText"><h1 id="title">أسواق الدكروري</h1><p id="tag"></p></div></div><nav id="cats" aria-label="أقسام المتجر"></nav>
+<div id="hero" hidden><div id="heroSlides" aria-label="صور المتجر"></div></div><nav id="cats" aria-label="أقسام المتجر"></nav>
 <main id="list">جارٍ التحميل…</main>
 <footer><h3>التوصيل والتواصل</h3><p id="info"></p><a id="wa" class="btn gold" hidden>تواصل عبر واتساب</a>
 <h3>تتبع طلبك</h3><form id="track"><input name="number" placeholder="رقم الطلب" required><input name="phone" placeholder="رقم الهاتف" required><button class="gold">تتبع</button></form><p id="tracked"></p></footer>
@@ -10,7 +10,7 @@
 <script>
 const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`), money=p=>(p/100).toFixed(2)+' ج';
 const weighed=u=>['كيلو','لتر'].includes(u);
-let D, cat=0, cart=JSON.parse(localStorage.cart||'[]'), idem=crypto.randomUUID();
+let D, cat=0, cart=JSON.parse(localStorage.cart||'[]'), idem=crypto.randomUUID(), heroTimer=null, heroIndex=0;
 const post=async(u,b)=>{const r=await fetch(u,{method:'POST',body:JSON.stringify(b)}),d=await r.json();if(!r.ok)throw Error(d.error);return d};
 const card=p=>`<article>${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`:'<div class="noimg"></div>'}<h3>${esc(p.name)}</h3><small>${esc(p.description)}</small>
 <p><strong>${money(p.price)}</strong> / ${esc(p.unit)} ${p.old_price>p.price?`<s>${money(p.old_price)}</s> <em>خصم ${Math.round(100-p.price/p.old_price*100)}%</em>`:''}</p>
@@ -20,7 +20,8 @@ function render(){
   const q=$('#q').value.trim(), P=D.products.filter(p=>(!q||p.name.includes(q))&&(!cat||p.category_id===cat));
   $('#list').innerHTML=(q||cat?section('النتائج',P):section('عروض اليوم',P.filter(p=>p.old_price>p.price))+section('منتجات مميزة',P.filter(p=>p.featured))+D.categories.map(c=>section(c.name,P.filter(p=>p.category_id===c.id))).join(''))||'<p class="empty">لا توجد منتجات هنا حالياً. اختر قسماً آخر.</p>';
   const icons={'الكل':'🛍️','البقالة والمواد الغذائية':'🛒','الأرز والمكرونة والبقوليات':'🍚','الزيوت والسمن':'🫒','السكر والشاي والقهوة':'☕','الألبان والجبن':'🥛','اللحوم والدواجن':'🍗','المجمدات':'❄️','الخضروات والفاكهة':'🥬','المشروبات والعصائر':'🧃','المياه المعدنية':'💧','العطارة':'🌿','التوابل والعطارة':'🌿','الحلويات والشوكولاتة':'🍫','الشيبسي والسناكس':'🍿','المنظفات':'🧼','مستلزمات المنزل والعناية الشخصية':'🧴'};
-  $('#cats').innerHTML=cat?(`<div class="activeCategory"><strong>${esc(D.categories.find(c=>c.id===cat)?.name||'القسم')}</strong><button data-cat="0" class="gold">رجوع لكل الأقسام</button></div>`):[{id:0,name:'الكل'},...D.categories].map(c=>`<button data-cat="${c.id}" class="catTile ${c.id===cat?'on':''}">${c.image?`<img class="catImage" src="${esc(c.image)}" alt="">`:`<span class="catIcon">${icons[c.name]||'🧺'}</span>`}<span>${esc(c.name)}</span></button>`).join('');
+  const hc=heroConfig(D.settings.hero);
+  $('#cats').innerHTML=cat?(`<div class="activeCategory"><strong>${esc(D.categories.find(c=>c.id===cat)?.name||'القسم')}</strong><button data-cat="0" class="gold">رجوع لكل الأقسام</button></div>`):[{id:0,name:'الكل',image:hc.all},...D.categories].map(c=>`<button data-cat="${c.id}" class="catTile ${c.id===cat?'on':''}">${c.image?`<img class="catImage" src="${esc(c.image)}" alt="">`:`<span class="catIcon">${icons[c.name]||'🧺'}</span>`}<span>${esc(c.name)}</span></button>`).join('');
 }
 function save(){localStorage.cart=JSON.stringify(cart);idem=crypto.randomUUID();$('#count').textContent=cart.length}
 function openCart(){
@@ -45,10 +46,11 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   else{const o=await post('/api/track',v);$('#tracked').textContent=`حالة الطلب ${o.number}: ${o.status} (${money(o.total)})`}}
   catch(x){(f.id==='order'?$('#msg'):$('#tracked')).textContent=x.message}btn.disabled=false});
 $('#q').oninput=render;
+function heroConfig(value){try{const x=JSON.parse(value||'{}');if(Array.isArray(x))return{slides:x,all:''};return{slides:Array.isArray(x.slides)?x.slides:[],all:x.all||''}}catch{return{slides:value?[value]:[],all:''}}}
+function showHero(){const slides=heroConfig(D.settings.hero).slides.filter(Boolean),box=$('#heroSlides');if(heroTimer)clearInterval(heroTimer);heroIndex=0;if(!slides.length){$('#hero').hidden=true;box.innerHTML='';return}$('#hero').hidden=false;box.innerHTML=slides.map((src,i)=>`<img src="${esc(src)}" alt="واجهة أسواق الدكروري" class="${i===0?'active':''}" loading="${i===0?'eager':'lazy'}">`).join('');if(slides.length>1)heroTimer=setInterval(()=>{const imgs=box.querySelectorAll('img');imgs[heroIndex].classList.remove('active');heroIndex=(heroIndex+1)%imgs.length;imgs[heroIndex].classList.add('active')},5000)}
 async function load(){
   D=await(await fetch('/api/store')).json();const s=D.settings;
-  $('#brand').innerHTML=(s.logo?`<img src="${esc(s.logo)}" alt="">`:'')+esc(s.name);$('#title').textContent=s.name;$('#tag').textContent=s.tagline;
-  if(s.hero){$('#heroImg').src=s.hero;$('#heroImg').hidden=false;$('#heroText').hidden=true}else{$('#heroImg').hidden=true;$('#heroText').hidden=false}
+  $('#brand').innerHTML=(s.logo?`<img src="${esc(s.logo)}" alt="">`:'')+esc(s.name);showHero();
   $('#info').textContent=[s.address,s.phone,+s.delivery?'رسوم التوصيل '+money(+s.delivery):''].filter(Boolean).join(' | ');
   if(s.whatsapp){$('#wa').hidden=false;$('#wa').href='https://wa.me/'+s.whatsapp}
   save();render();
