@@ -37,3 +37,16 @@ nav#cats .catTile>span:last-child{display:block;text-align:center;font-size:1rem
   nav#cats .catTile .catImage{width:100%;height:155px;min-height:145px;object-fit:contain}
   nav#cats .catTile>span:last-child{font-size:.95rem}
 }
+
+/* Rotating storefront hero */
+#hero{min-height:0;background:#fff;padding:0;display:block}
+#heroSlides{width:100%;position:relative}
+#heroSlides img{display:none;width:100%;height:auto;max-height:520px;object-fit:contain;margin:0 auto}
+#heroSlides img.active{display:block;animation:heroFade .45s ease}
+@keyframes heroFade{from{opacity:.35}to{opacity:1}}
+#hero[hidden]{display:none}
+.hero-manager{border:1px solid var(--line);border-radius:10px;padding:12px}
+#slidePreview{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.slide-thumb{display:grid;gap:6px;width:110px}
+.slide-thumb img{width:110px;height:85px;object-fit:contain;background:#f5f6f8;border:1px solid var(--line);border-radius:7px}
+@media(max-width:480px){#heroSlides img{max-height:none}}
