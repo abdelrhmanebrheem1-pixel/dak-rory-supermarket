@@ -37,7 +37,7 @@ async function createOrder(b, env) {
     if (!p || !qty || qty % step) return err('منتج أو كمية غير صالحة');
     if (qty > p.stock) return err(`الكمية المتاحة من ${p.name} لا تكفي`);
     const total = Math.round(p.effective_price * qty / 1000); sum += total;
-    orderLines.push({name:p.name,unit:p.unit,qty,price:p.effective_price,total});
+    orderLines.push({name:p.name,description:p.description||'',unit:p.unit,qty,price:p.effective_price,total});
     stmts.push(db.prepare('UPDATE products SET stock=stock-?,note=? WHERE id=?').bind(qty, 'طلب ' + number, p.id),
       db.prepare('INSERT INTO items(order_number,product_id,name,unit,qty,price,total) VALUES(?,?,?,?,?,?,?)').bind(number, p.id, p.name, p.unit, qty, p.effective_price, total));
   }
@@ -93,7 +93,7 @@ async function api(req, env, url) {
       SUM(CASE WHEN status='مكتمل' THEN total ELSE 0 END) sales FROM orders
       WHERE created>=date('now','-29 days') GROUP BY date(created) ORDER BY day`),
     orders: await all(db, 'SELECT * FROM orders ORDER BY id DESC LIMIT 200'),
-    items: await all(db, 'SELECT * FROM items WHERE order_number IN (SELECT number FROM orders ORDER BY id DESC LIMIT 200)'),
+    items: await all(db, `SELECT i.*,COALESCE(p.description,'') details FROM items i LEFT JOIN products p ON p.id=i.product_id WHERE i.order_number IN (SELECT number FROM orders ORDER BY id DESC LIMIT 200)`),
     movements: await all(db, 'SELECT m.*,p.name FROM movements m JOIN products p ON p.id=m.product_id ORDER BY m.id DESC LIMIT 100'),
     stats: await db.prepare("SELECT COUNT(*) orders, SUM(date(created,'+2 hours')=date('now','+2 hours')) today, SUM(CASE WHEN status='مكتمل' THEN total ELSE 0 END) sales, COUNT(DISTINCT phone) customers FROM orders").first() });
 
